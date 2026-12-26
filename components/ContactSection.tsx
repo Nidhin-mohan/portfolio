@@ -1,24 +1,24 @@
-import SectionHead from "@/components/SectionHead";
-
-const links = [
-  { label: "nidhinmohannidhin@gmail.com", href: "mailto:nidhinmohannidhin@gmail.com" },
-  { label: "GitHub", href: "https://github.com/Nidhin-mohan" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/nidhinm/" },
-];
+import { ArrowUpRight } from "lucide-react";
+import { email, github, linkedin } from "@/lib/profile";
 
 export default function ContactSection() {
   return (
-    <section id="contact" className="border-b-2 border-foreground py-16 md:py-20">
-      <div className="container px-4 md:px-6">
-        <div className="mx-auto max-w-6xl">
-          <SectionHead n="05" title="Contact" />
-          <div className="flex flex-wrap gap-x-10 gap-y-5 text-sm md:text-base">
-            {links.map(({ label, href }) => (
-              <a key={href} href={href} className="break-all underline underline-offset-4 hover:decoration-2">
-                {label}
-              </a>
-            ))}
-          </div>
+    <section id="contact" className="portfolio-section">
+      <h2>Contact</h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-12 gap-y-4">
+        <a
+          className="text-link break-all text-lg tracking-tight text-accent sm:text-2xl"
+          href={"mailto:" + email}
+        >
+          {email}
+        </a>
+        <div className="flex gap-7">
+          <a className="text-link" href={github}>
+            GitHub <ArrowUpRight size={17} aria-hidden />
+          </a>
+          <a className="text-link" href={linkedin}>
+            LinkedIn <ArrowUpRight size={17} aria-hidden />
+          </a>
         </div>
       </div>
     </section>

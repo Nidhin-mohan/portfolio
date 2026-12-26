@@ -2,7 +2,8 @@ export const posts = [
   {
     id: "n-plus-one-sync-pipeline",
     title: "Batching MongoDB queries in a hotel inventory sync",
-    summary: "Our test hotel had too few rooms to expose the cost of a query inside a loop.",
+    summary:
+      "Our test hotel had too few rooms to expose the cost of a query inside a loop.",
     body: [
       "The sync job sends room availability to booking sites. I tested it with a small hotel and the job finished quickly. When I profiled a full run with a larger inventory, I saw the query count grow with every record.",
       "I had put a MongoDB lookup inside the loop. I moved the reads ahead of it, fetched the related documents in batches and indexed them by ID in memory. The loop could then look up each document in a map.",
@@ -13,7 +14,8 @@ export const posts = [
   {
     id: "backend-that-only-worked-with-my-frontend",
     title: "Sharing business logic between REST and GraphQL",
-    summary: "Adding a mobile app exposed how much of our API depended on the web client.",
+    summary:
+      "Adding a mobile app exposed how much of our API depended on the web client.",
     body: [
       "I worked on both the web app and its backend. I shaped API responses around my React components and left some business rules in the browser. When the mobile team started using the API, they had to reproduce those rules in their app.",
       "We also maintained separate implementations of the same features in REST controllers and GraphQL resolvers. Fixing a rule in the resolver could leave the REST endpoint returning a different result.",

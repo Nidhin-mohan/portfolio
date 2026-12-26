@@ -2,223 +2,80 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ============================================================
-   TERMINAL BRUTALISM
-   True black · acid-lime shock · chunky borders · zero radius
-   ============================================================ */
-
 @layer base {
   :root {
-    /* Light: stark white print, black ink, lime as fill */
-    --background: 0 0% 97%;
-    --foreground: 0 0% 5%;
-
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 5%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 5%;
-
-    --primary: 72 95% 40%;
-    --primary-foreground: 0 0% 0%;
-
-    --secondary: 0 0% 92%;
-    --secondary-foreground: 0 0% 5%;
-
-    --muted: 0 0% 93%;
-    --muted-foreground: 0 0% 34%;
-
-    --accent: 72 95% 40%;
-    --accent-foreground: 0 0% 0%;
-
-    --destructive: 0 90% 45%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 0 0% 0%;
-    --input: 0 0% 0%;
-    --ring: 72 95% 40%;
-
-    --radius: 0rem;
-
-    --sidebar-background: 0 0% 97%;
-    --sidebar-foreground: 0 0% 5%;
-    --sidebar-primary: 72 95% 40%;
-    --sidebar-primary-foreground: 0 0% 0%;
-    --sidebar-accent: 0 0% 92%;
-    --sidebar-accent-foreground: 0 0% 5%;
-    --sidebar-border: 0 0% 0%;
-    --sidebar-ring: 72 95% 40%;
+    --background: #fafaf7;
+    --foreground: #151713;
+    --secondary: #3c403b;
+    --muted: #60655e;
+    --line: #d8dbd4;
+    --accent: #486606;
+    --sun: #c1e856;
   }
-
   .dark {
-    /* Dark: near-true-black, acid lime */
-    --background: 0 0% 4%;
-    --foreground: 0 0% 96%;
-
-    --card: 0 0% 7%;
-    --card-foreground: 0 0% 96%;
-
-    --popover: 0 0% 7%;
-    --popover-foreground: 0 0% 96%;
-
-    --primary: 73 100% 54%;
-    --primary-foreground: 0 0% 0%;
-
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 0 0% 96%;
-
-    --muted: 0 0% 10%;
-    --muted-foreground: 0 0% 60%;
-
-    --accent: 73 100% 54%;
-    --accent-foreground: 0 0% 0%;
-
-    --destructive: 4 100% 62%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 0 0% 22%;
-    --input: 0 0% 22%;
-    --ring: 73 100% 54%;
-
-    --sidebar-background: 0 0% 7%;
-    --sidebar-foreground: 0 0% 96%;
-    --sidebar-primary: 73 100% 54%;
-    --sidebar-primary-foreground: 0 0% 0%;
-    --sidebar-accent: 0 0% 12%;
-    --sidebar-accent-foreground: 0 0% 96%;
-    --sidebar-border: 0 0% 22%;
-    --sidebar-ring: 73 100% 54%;
+    --background: #101111;
+    --foreground: #f4f5f1;
+    --secondary: #c1c5c2;
+    --muted: #989f9b;
+    --line: #2c302f;
+    --accent: #c0ed69;
+    --sun: var(--accent);
+  }
+  html {
+    scroll-padding-top: 5rem;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  ::selection {
+    background-color: #c0ed69;
+    color: #101111;
+  }
+  a,
+  button {
+    @apply transition-colors;
   }
 }
 
-@layer base {
-  * {
-    @apply border-border;
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[70rem] px-6 sm:px-10;
   }
-
-  html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 4rem;
+  .portfolio-section {
+    @apply border-t border-line py-12 md:py-16;
   }
-
-  body {
-    @apply bg-background text-foreground;
-    text-rendering: optimizeLegibility;
+  .portfolio-section h2 {
+    @apply mb-8 text-3xl font-semibold tracking-[-0.04em] md:mb-10 md:text-4xl;
   }
-
-  /* Display headlines: uppercase impact face, ride tight */
+  .text-link {
+    @apply inline-flex min-h-11 items-center gap-1.5 font-medium hover:text-accent hover:underline underline-offset-4;
+  }
+  .icon-button {
+    @apply inline-flex size-11 items-center justify-center rounded-full text-secondary hover:bg-line hover:text-foreground;
+  }
   .font-display {
     text-transform: uppercase;
     line-height: 0.86;
-    letter-spacing: 0.005em;
-  }
-
-  ::selection {
-    background: hsl(var(--primary));
-    color: hsl(var(--primary-foreground));
-  }
-
-  ::-webkit-scrollbar {
-    width: 12px;
-    height: 12px;
-  }
-  ::-webkit-scrollbar-track {
-    background: hsl(var(--background));
-    border-left: 1px solid hsl(var(--border));
-  }
-  ::-webkit-scrollbar-thumb {
-    background: hsl(var(--primary));
-    border: 3px solid hsl(var(--background));
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--foreground));
   }
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-  .text-pretty {
-    text-wrap: pretty;
-  }
-
-  /* CRT scanline overlay — atmosphere */
-  .scanlines::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent 2px,
-      hsl(0 0% 0% / 0.16) 3px,
-      hsl(0 0% 0% / 0.16) 4px
-    );
-    mix-blend-mode: multiply;
-    opacity: 0.5;
-  }
-
-  .dark .scanlines::before {
-    background: repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent 2px,
-      hsl(0 0% 0% / 0.5) 3px,
-      hsl(0 0% 0% / 0.5) 4px
-    );
-    mix-blend-mode: normal;
-    opacity: 0.35;
-  }
-
-  /* Glitch: duplicate the text in two channels and jitter on hover */
-  .glitch {
-    position: relative;
-    display: inline-block;
-  }
-  .glitch::before,
-  .glitch::after {
-    content: attr(data-text);
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    clip-path: inset(0);
-  }
-  .glitch:hover::before {
-    opacity: 0.9;
-    color: hsl(var(--primary));
-    transform: translate(-3px, 1px);
-    animation: glitch-x 0.3s steps(2) infinite;
-  }
-  .glitch:hover::after {
-    opacity: 0.9;
-    color: hsl(4 100% 62%);
-    transform: translate(3px, -1px);
-    animation: glitch-x 0.3s steps(2) infinite reverse;
-  }
-
-  /* Chunky outline used on hero / key panels */
-  .ring-brutal {
-    box-shadow: 0 0 0 2px hsl(var(--foreground));
-  }
-  .shadow-brutal {
-    box-shadow: 6px 6px 0 0 hsl(var(--foreground));
-  }
-  .shadow-brutal-lime {
-    box-shadow: 6px 6px 0 0 hsl(var(--primary));
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
   }
 }

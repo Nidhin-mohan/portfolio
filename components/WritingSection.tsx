@@ -1,30 +1,40 @@
 import Link from "next/link";
-import SectionHead from "@/components/SectionHead";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { posts } from "@/app/writing/posts";
 
 export default function WritingSection() {
   return (
-    <section id="writing" className="border-b-2 border-foreground py-16 md:py-20">
-      <div className="container px-4 md:px-6">
-        <div className="mx-auto max-w-6xl">
-          <SectionHead n="03" title="Writing" />
-          <ul className="divide-y divide-border">
-            {posts.filter((post) => post.summary).map((post) => (
-              <li key={post.id} className="py-5 first:pt-0">
-                <Link href={`/writing#${post.id}`} className="font-bold underline underline-offset-4 hover:decoration-2">
-                  {post.title}
-                </Link>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  {post.summary}
-                </p>
-              </li>
-            ))}
-          </ul>
-          <Link href="/writing" className="mt-3 inline-block border-2 border-foreground px-4 py-3 text-sm font-bold hover:bg-foreground hover:text-background">
-            All articles
-          </Link>
-        </div>
-      </div>
+    <section id="writing" className="portfolio-section">
+      <h2>Writing</h2>
+      <ul className="divide-y divide-line">
+        {posts
+          .filter((post) => post.summary)
+          .map((post) => (
+            <li key={post.id} className="py-5 first:pt-0">
+              <Link
+                href={`/writing#${post.id}`}
+                className="group flex items-center justify-between gap-6"
+              >
+                <div>
+                  <h3 className="text-xl font-semibold tracking-tight group-hover:text-accent">
+                    {post.title}
+                  </h3>
+                  <p className="mt-1.5 leading-relaxed text-secondary">
+                    {post.summary}
+                  </p>
+                </div>
+                <ArrowUpRight
+                  aria-hidden
+                  className="shrink-0 text-muted group-hover:text-accent"
+                  size={20}
+                />
+              </Link>
+            </li>
+          ))}
+      </ul>
+      <Link href="/writing" className="text-link text-accent">
+        All articles <ArrowRight size={17} aria-hidden />
+      </Link>
     </section>
   );
 }

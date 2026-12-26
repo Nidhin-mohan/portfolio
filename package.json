@@ -8,27 +8,23 @@
     "start": "next start",
     "lint": "next lint",
     "clean": "node -e \"require('node:fs').rmSync('.next',{recursive:true,force:true})\"",
-    "test:routes": "npm run clean && next build && node --test scripts/route-test.mjs"
+    "test:routes": "node scripts/check-next.mjs && npm run clean && next build && node --test scripts/route-test.mjs",
+    "format": "prettier --write app components lib scripts tailwind.config.ts"
   },
   "dependencies": {
-    "@radix-ui/react-slot": "1.1.1",
     "autoprefixer": "^10.4.20",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "framer-motion": "latest",
     "lucide-react": "^0.454.0",
     "next": "15.2.8",
     "next-themes": "latest",
     "react": "^19",
-    "react-dom": "^19",
-    "tailwind-merge": "^2.5.5",
-    "tailwindcss-animate": "^1.0.7"
+    "react-dom": "^19"
   },
   "devDependencies": {
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "postcss": "^8",
+    "prettier": "3.10.3",
     "tailwindcss": "^3.4.17",
     "typescript": "^5"
   }

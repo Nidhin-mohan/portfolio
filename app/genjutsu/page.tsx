@@ -1,5 +1,12 @@
 import type { Metadata } from "next";
+import { Anton } from "next/font/google";
 import GenjutsuStage from "@/components/genjutsu/GenjutsuStage";
+
+const display = Anton({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-display",
+});
 
 export const metadata: Metadata = {
   title: "Tsukuyomi | Experiment 01 | Nidhin Mohan",
@@ -9,5 +16,9 @@ export const metadata: Metadata = {
 };
 
 export default function GenjutsuPage() {
-  return <GenjutsuStage />;
+  return (
+    <div className={display.variable}>
+      <GenjutsuStage />
+    </div>
+  );
 }

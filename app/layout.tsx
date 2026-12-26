@@ -1,31 +1,19 @@
-import type React from "react"
-import type { Metadata } from "next"
-import "@/app/globals.css"
-import { Anton, Martian_Mono } from "next/font/google"
-import { ThemeProvider } from "@/components/theme-provider"
-import { MotionProvider } from "@/components/motion-provider"
-import { cn } from "@/lib/utils"
+import type React from "react";
+import type { Metadata } from "next";
+import "@/app/globals.css";
+import { DM_Sans } from "next/font/google";
+import { ThemeProvider } from "next-themes";
 
-// Display: ultra-bold condensed impact face — poster/brutalist headlines
-const anton = Anton({
+const sans = DM_Sans({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--font-display",
+  variable: "--font-sans",
   display: "swap",
-})
+});
 
-// Everything else: a squared, technical monospace
-const martianMono = Martian_Mono({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "700"],
-  variable: "--font-mono",
-  display: "swap",
-})
-
-const title = "Nidhin Mohan | Software Engineer"
-const siteUrl = new URL("https://nidhinm.vercel.app")
+const title = "Nidhin Mohan | Software Engineer";
+const siteUrl = new URL("https://nidhinm.vercel.app");
 const description =
-  "Software engineer in Kochi, India. I build backend services for hotel billing, room pricing and booking integrations with Node.js and TypeScript."
+  "Software engineer in Kochi, India. I build backend services for hotel billing, room pricing and booking integrations with Node.js and TypeScript.";
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
@@ -54,23 +42,24 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
-}
+};
 
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body
-        suppressHydrationWarning
-        className={cn(anton.variable, martianMono.variable, "font-mono antialiased")}
-      >
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-          <MotionProvider>{children}</MotionProvider>
+      <body className={sans.variable}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem={false}
+        >
+          {children}
         </ThemeProvider>
       </body>
     </html>
-  )
+  );
 }

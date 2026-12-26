@@ -27,34 +27,37 @@ const ROUTES = [
   {
     path: "/",
     expect: [
-      "Nidhin Mohan", "Software Engineer", "3.5 years",
+      "Nidhin Mohan",
+      "Software Engineer",
+      "3.5 years",
       'property="og:image" content="https://nidhinm.vercel.app/opengraph-image',
-      'href="/genjutsu"', 'href="/writing#n-plus-one-sync-pipeline"',
+      'href="/genjutsu"',
+      'href="#experience"',
+      'aria-label="Open menu"',
+      'id="main"',
+      'href="/writing#n-plus-one-sync-pipeline"',
       'href="/writing#backend-that-only-worked-with-my-frontend"',
     ],
   },
   {
     path: "/writing",
     expect: [
-      ">Writing</h1>", 'id="n-plus-one-sync-pipeline"',
-      'id="backend-that-only-worked-with-my-frontend"', 'href="/#writing"',
+      ">Writing</h1>",
+      'id="n-plus-one-sync-pipeline"',
+      'id="backend-that-only-worked-with-my-frontend"',
+      'href="/#writing"',
     ],
   },
   {
     path: "/genjutsu",
-    // Server-rendered proof that the WebGL client component mounts without
-    // throwing: its copy is only reachable if the component rendered.
     expect: [
       "Tsukuyomi",
       "eye contact",
       "Break the illusion",
       "Experiment 01",
-      // The pitch itself: rows render hidden, so they must be in the markup
-      // whether or not anyone triggers the illusion.
       "EVIDENCE.LOG",
       "Hire me",
       "BullMQ",
-      // The payoff has to land somewhere real.
       'href="/#contact"',
     ],
   },
@@ -94,39 +97,6 @@ function killTree(child) {
   } catch {
     child.kill("SIGKILL");
   }
-}
-
-/**
- * A `next dev` running alongside this test shares .next and will corrupt the
- * production build mid-flight. Fail loudly rather than emitting a confusing
- * pile of MODULE_NOT_FOUND.
- */
-function assertNoRivalNextProcess() {
-  let out = "";
-  try {
-    out =
-      process.platform === "win32"
-        ? execSync(
-            'powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name=\'node.exe\'\\" | Select-Object -ExpandProperty CommandLine"',
-            { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }
-          )
-        : execSync("ps -eo args", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-  } catch {
-    return; // cannot enumerate processes; not worth failing the run over
-  }
-  const rivals = out
-    .split("\n")
-    .map((l) => l.trim())
-    .filter((l) => /next[\\/]dist[\\/](bin[\\/]next|server[\\/]lib[\\/]start-server)/.test(l))
-    .filter((l) => !l.includes("route-test"));
-
-  assert.equal(
-    rivals.length,
-    0,
-    `another Next process is running and shares .next/ with this test:\n  ${rivals.join(
-      "\n  "
-    )}\nStop it (dev server included) and re-run.`
-  );
 }
 
 function freePort() {
@@ -175,10 +145,8 @@ describe("production routes", () => {
   before(async () => {
     assert.ok(
       existsSync(path.join(ROOT, ".next")),
-      "no .next directory — run `next build` first (npm run test:routes does this for you)"
+      "no .next directory — run `next build` first (npm run test:routes does this for you)",
     );
-
-    assertNoRivalNextProcess();
 
     const port = await freePort();
     base = `http://127.0.0.1:${port}`;
@@ -209,40 +177,45 @@ describe("production routes", () => {
       for (const marker of FAILURE_MARKERS) {
         assert.ok(
           !markup.includes(marker),
-          `${route.path} rendered an error page (found ${JSON.stringify(marker)})`
+          `${route.path} rendered an error page (found ${JSON.stringify(marker)})`,
         );
       }
       for (const needle of route.expect) {
         assert.ok(
           markup.includes(needle),
-          `${route.path} is missing expected content ${JSON.stringify(needle)}`
+          `${route.path} is missing expected content ${JSON.stringify(needle)}`,
         );
       }
 
       if (route.path === "/") {
+        assert.equal([...markup.matchAll(/<h1\b/g)].length, 1);
         const sections = [...markup.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)];
-        assert.deepEqual(sections.map((match) => match[1]), [
-          "hero", "experience", "projects", "writing", "about", "contact",
-        ]);
+        assert.deepEqual(
+          sections.map((match) => match[1]),
+          ["hero", "experience", "projects", "writing", "about", "contact"],
+        );
         for (const [, id] of markup.matchAll(/href="\/#([^"]+)"/g)) {
           assert.ok(markup.includes(`id="${id}"`), `Missing section #${id}`);
         }
       }
 
       const assets = referencedAssets(html);
-      assert.ok(assets.length > 0, `${route.path} referenced no /_next/ assets`);
+      assert.ok(
+        assets.length > 0,
+        `${route.path} referenced no /_next/ assets`,
+      );
 
       const broken = [];
       await Promise.all(
         assets.map(async (asset) => {
           const a = await fetch(base + asset, { method: "GET" });
           if (a.status !== 200) broken.push(`${asset} -> ${a.status}`);
-        })
+        }),
       );
       assert.deepEqual(
         broken,
         [],
-        `${route.path} references assets that 404 (stale .next?):\n  ${broken.join("\n  ")}`
+        `${route.path} references assets that 404 (stale .next?):\n  ${broken.join("\n  ")}`,
       );
     });
   }

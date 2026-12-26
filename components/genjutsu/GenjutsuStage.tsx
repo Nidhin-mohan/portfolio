@@ -8,11 +8,7 @@ import { FRAG, VERT } from "./glsl";
 // Tsukuyomi's whole conceit: seventy-two hours pass for every second outside.
 const RATIO = 72 * 60 * 60;
 
-/**
- * The pitch, paid out in perceived time. `at` is in perceived days — the clock
- * runs at three of them per real second, so the whole record lands in about
- * fifteen seconds of anyone's actual life.
- */
+// Reveal times are in perceived days.
 const EVIDENCE = [
   { at: 0, stamp: "0000d", text: "Hotel billing · Split and merged bills" },
   { at: 3, stamp: "0003d", text: "Per-hotel occupancy & pricing model" },
@@ -34,7 +30,7 @@ function formatPerceived(sec: number) {
   const total = Math.floor(sec * RATIO);
   const days = Math.floor(total / 86400);
   return `${pad(days, 4)}d ${pad((total % 86400) / 3600)}h ${pad(
-    (total % 3600) / 60
+    (total % 3600) / 60,
   )}m ${pad(total % 60)}s`;
 }
 
@@ -58,8 +54,6 @@ export default function GenjutsuStage() {
   const [burstKey, setBurstKey] = useState(0);
   const [motion, setMotion] = useState(true);
   const [failed, setFailed] = useState(false);
-  // How many evidence rows have surfaced. Server-renders as 0; every row is in
-  // the DOM either way, so the copy is crawlable and the reveal is pure CSS.
   const [revealed, setRevealed] = useState(0);
   const revealRef = useRef(0);
 
@@ -123,7 +117,6 @@ export default function GenjutsuStage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [release]);
 
-  // Keep the keyboard where the action is: the only live control swaps each phase.
   const first = useRef(true);
   useEffect(() => {
     if (first.current) {
@@ -131,14 +124,17 @@ export default function GenjutsuStage() {
       return;
     }
     const target = caught ? breakRef.current : triggerRef.current;
-    target?.focus({ preventScroll: true });
+    target?.focus();
   }, [caught]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const gl = (canvas.getContext("webgl", { antialias: false, alpha: false }) ||
+    const gl = (canvas.getContext("webgl", {
+      antialias: false,
+      alpha: false,
+    }) ||
       canvas.getContext("experimental-webgl")) as WebGLRenderingContext | null;
     if (!gl) {
       setFailed(true);
@@ -167,14 +163,22 @@ export default function GenjutsuStage() {
     gl.bufferData(
       gl.ARRAY_BUFFER,
       new Float32Array([-1, -1, 3, -1, -1, 3]),
-      gl.STATIC_DRAW
+      gl.STATIC_DRAW,
     );
     const loc = gl.getAttribLocation(prog, "aPos");
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
     const u: Uniforms = {};
-    for (const name of ["uRes", "uTime", "uPhase", "uCharge", "uFlash", "uMotion", "uMouse"]) {
+    for (const name of [
+      "uRes",
+      "uTime",
+      "uPhase",
+      "uCharge",
+      "uFlash",
+      "uMotion",
+      "uMouse",
+    ]) {
       u[name] = gl.getUniformLocation(prog, name);
     }
 
@@ -201,6 +205,7 @@ export default function GenjutsuStage() {
 
     const onLost = (e: Event) => {
       e.preventDefault();
+      cancelAnimationFrame(raf);
       setFailed(true);
     };
     canvas.addEventListener("webglcontextlost", onLost);
@@ -217,7 +222,7 @@ export default function GenjutsuStage() {
 
       const holdSeconds = s.motion ? 1.7 : 0.3;
       if (!s.caught) {
-        s.charge += (s.holding ? dt / holdSeconds : -dt / 0.45);
+        s.charge += s.holding ? dt / holdSeconds : -dt / 0.45;
         s.charge = Math.max(0, Math.min(1, s.charge));
         if (s.charge >= 1) cast();
       }
@@ -233,10 +238,6 @@ export default function GenjutsuStage() {
           realRef.current.textContent = formatReal(elapsed);
           perceivedRef.current.textContent = formatPerceived(elapsed);
         }
-        // Nothing animates under reduced motion, so hand over the whole record
-        // at once rather than making it wait on a clock it cannot see move.
-        // Thresholds ascend, so walk the pointer forward — this runs every
-        // frame and must not allocate.
         const days = elapsed * (RATIO / 86400);
         let n = revealRef.current;
         if (!s.motion) {
@@ -283,160 +284,178 @@ export default function GenjutsuStage() {
 
   return (
     <main
-      className="relative h-[100svh] w-full overflow-hidden bg-black text-[#ded5c9] select-none"
-      style={{ ["--gj" as string]: "#d6162a" }}
+      className="relative flex h-dvh w-full flex-col bg-black font-mono text-[#ded5c9] select-none"
+      style={{ ["--gj" as string]: "#ff5360" }}
     >
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 h-full w-full"
+        aria-hidden
+      />
       <CrowFlock active={caught} burstKey={burstKey} motion={motion} />
 
-      {failed && (
-        <p className="absolute left-1/2 top-1/2 z-30 w-[min(90vw,32rem)] -translate-x-1/2 -translate-y-1/2 border-2 border-[var(--gj)] bg-black p-6 text-center text-xs leading-relaxed">
-          This experiment needs WebGL. You can return to the portfolio using the link above.
-        </p>
-      )}
-
-      {/* chrome */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between p-5 text-[10px] uppercase tracking-[0.22em] md:p-8">
+      <header className="relative z-20 flex shrink-0 bg-gradient-to-b from-black/90 to-black/30 items-center justify-between gap-4 px-4 py-2 text-[11px] uppercase tracking-wider md:px-8 lg:py-5">
         <Link
           href="/"
-          className="pointer-events-auto border-b border-transparent transition-colors hover:border-current hover:text-[var(--gj)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gj)]"
+          className="flex min-h-11 items-center border-b border-transparent transition-colors hover:border-current hover:text-[var(--gj)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gj)]"
         >
           ← Back to the portfolio
         </Link>
         <span className="text-right text-[var(--gj)]">
           Experiment 01
           <br />
-          <span className="text-[#ded5c9]/45">Tsukuyomi</span>
+          <span className="text-[#ded5c9]/75">Tsukuyomi</span>
         </span>
       </header>
 
-      {/* ---------- dormant ---------- */}
-      <div
-        className={`absolute inset-x-0 bottom-0 z-20 flex flex-col items-center px-5 pb-10 text-center transition-all duration-700 md:pb-14 ${
-          caught ? "pointer-events-none translate-y-4 opacity-0" : "opacity-100"
-        }`}
-      >
-        <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.28em] text-[var(--gj)]">
-          Tsukuyomi
-        </p>
-
-        <h1 className="font-display text-[clamp(2rem,7vw,4.5rem)] leading-[0.9]">
-          Don&apos;t make
-          <br />
-          eye contact
-        </h1>
-
-        <p className="mt-5 max-w-[30rem] text-xs leading-relaxed text-[#ded5c9]/55">
-          Inside the illusion, one second lasts seventy-two hours.
-        </p>
-
-        <button
-          ref={triggerRef}
-          type="button"
-          disabled={caught}
-          onPointerDown={hold}
-          onPointerUp={unhold}
-          onPointerLeave={unhold}
-          onPointerCancel={unhold}
-          onKeyDown={(e) => {
-            if (e.key === " " || e.key === "Enter") {
-              e.preventDefault();
-              hold();
-            }
-          }}
-          onKeyUp={unhold}
-          onBlur={unhold}
-          className="group mt-7 w-[min(88vw,22rem)] border-2 border-[#ded5c9] bg-transparent px-6 py-4 text-[11px] font-bold uppercase tracking-[0.2em] transition-colors hover:border-[var(--gj)] hover:text-[var(--gj)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gj)]"
-        >
-          Hold to make eye contact
-          <span className="mt-3 block h-[3px] w-full bg-[#ded5c9]/15">
-            <span
-              ref={barRef}
-              className="block h-full origin-left bg-[var(--gj)]"
-              style={{ transform: "scaleX(0)" }}
-            />
-          </span>
-        </button>
-
-        <p className="mt-5 max-w-[26rem] text-[10px] uppercase leading-relaxed tracking-[0.16em] text-[#ded5c9]/40">
-          One red pulse on entry · Escape breaks the illusion
-        </p>
-      </div>
-
-      {/* ---------- inside the illusion ---------- */}
-      <div
-        className={`absolute inset-x-0 bottom-0 z-20 px-5 pb-10 transition-all delay-300 duration-700 md:px-8 md:pb-12 ${
-          caught ? "opacity-100" : "pointer-events-none translate-y-4 opacity-0"
-        }`}
-      >
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
-          <div>
-            <h2 className="font-display text-[clamp(2.4rem,8.5vw,6.5rem)] leading-[0.86] text-[#ded5c9]">
-              Seventy-two
-              <br />
-              <span className="text-[var(--gj)]">hours</span>
-            </h2>
-            <p className="mt-4 max-w-md text-xs leading-relaxed text-[#ded5c9]/55">
-              Watch the two clocks. For every second that passes outside,
-              three days pass here.
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto">
+        {failed ? (
+          <div className="m-auto max-w-md p-6 text-center">
+            <h1 className="text-2xl">Tsukuyomi</h1>
+            <p role="status" className="mt-3 leading-relaxed">
+              This experiment needs WebGL. You can return to the portfolio using
+              the link above.
             </p>
           </div>
+        ) : (
+          <>
+            <div
+              className={
+                caught
+                  ? "hidden"
+                  : "mt-auto flex flex-col items-center px-5 pb-10 text-center md:pb-14"
+              }
+            >
+              <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.28em] text-[var(--gj)]">
+                Tsukuyomi
+              </p>
 
-          <div className="w-full shrink-0 border-2 border-[var(--gj)] bg-black/45 backdrop-blur-[2px] lg:w-[27rem]">
-            <div className="flex items-center justify-between border-b-2 border-[var(--gj)] bg-[var(--gj)] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-black">
-              <span>EVIDENCE.LOG</span>
-              <span>259,200 ×</span>
-            </div>
-            <dl className="divide-y divide-[var(--gj)]/25 text-[11px]">
-              <div className="flex items-baseline justify-between gap-4 px-3 py-2.5">
-                <dt className="uppercase tracking-[0.18em] text-[#ded5c9]/45">Elapsed</dt>
-                <dd className="tabular-nums">
-                  <span ref={realRef}>00:00.000</span>
-                </dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4 px-3 py-2.5">
-                <dt className="uppercase tracking-[0.18em] text-[#ded5c9]/45">Perceived</dt>
-                <dd className="tabular-nums text-[var(--gj)]">
-                  <span ref={perceivedRef}>0000d 00h 00m 00s</span>
-                </dd>
-              </div>
-            </dl>
+              <h1 className="font-display text-[clamp(2rem,7vw,4.5rem)] leading-[0.9]">
+                Don&apos;t make
+                <br />
+                eye contact
+              </h1>
 
-            <ul className="border-t-2 border-[var(--gj)]/30">
-              {EVIDENCE.map((row, i) => (
-                <li
-                  key={row.stamp}
-                  className={`flex items-baseline gap-3 px-3 py-1.5 text-[11px] transition-all duration-500 ${
-                    i < revealed ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0"
-                  }`}
-                >
-                  <span className="shrink-0 tabular-nums text-[var(--gj)]/70">{row.stamp}</span>
-                  <span className="text-[#ded5c9]/85">{row.text}</span>
-                </li>
-              ))}
-            </ul>
+              <p className="mt-5 max-w-[30rem] text-xs leading-relaxed text-[#ded5c9]/80">
+                Inside the illusion, one second lasts seventy-two hours.
+              </p>
 
-            <div className="grid grid-cols-2 border-t-2 border-[var(--gj)]">
-              <Link
-                href="/#contact"
-                tabIndex={caught ? 0 : -1}
-                aria-hidden={!caught}
-                className="flex items-center justify-center bg-[var(--gj)] px-3 py-3 text-center text-[11px] font-bold uppercase tracking-[0.2em] text-black transition-colors hover:bg-[#ded5c9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ded5c9]"
-              >
-                Hire me ↗
-              </Link>
               <button
-                ref={breakRef}
+                ref={triggerRef}
                 type="button"
-                disabled={!caught}
-                onClick={release}
-                className="flex items-center justify-center border-l-2 border-[var(--gj)] px-3 py-3 text-center text-[11px] font-bold uppercase tracking-[0.2em] text-[#ded5c9] transition-colors hover:bg-[#ded5c9]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ded5c9]"
+                disabled={caught}
+                onPointerDown={hold}
+                onPointerUp={unhold}
+                onPointerLeave={unhold}
+                onPointerCancel={unhold}
+                onKeyDown={(e) => {
+                  if (e.key === " " || e.key === "Enter") {
+                    e.preventDefault();
+                    hold();
+                  }
+                }}
+                onKeyUp={unhold}
+                onBlur={unhold}
+                className="group mt-7 w-[min(88vw,22rem)] border-2 border-[#ded5c9] bg-transparent px-6 py-4 text-[11px] font-bold uppercase tracking-[0.2em] transition-colors hover:border-[var(--gj)] hover:text-[var(--gj)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gj)]"
               >
-                Break the illusion · Esc
+                Hold to make eye contact
+                <span className="mt-3 block h-[3px] w-full bg-[#ded5c9]/15">
+                  <span
+                    ref={barRef}
+                    className="block h-full origin-left bg-[var(--gj)]"
+                    style={{ transform: "scaleX(0)" }}
+                  />
+                </span>
               </button>
+
+              <p className="mt-5 max-w-[26rem] text-[10px] uppercase leading-relaxed tracking-[0.16em] text-[#ded5c9]/75">
+                One red pulse on entry · Escape breaks the illusion
+              </p>
             </div>
-          </div>
-        </div>
+
+            <div
+              className={
+                caught ? "mt-auto px-4 pb-4 pt-4 md:px-8 lg:pb-12" : "hidden"
+              }
+            >
+              <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between lg:gap-16">
+                <div className="[text-shadow:0_1px_4px_black,0_0_14px_black]">
+                  <h2 className="font-display text-[clamp(1.75rem,8vw,6.5rem)] leading-none text-[#ded5c9]">
+                    Seventy-two <br className="hidden md:block" />
+                    <span className="text-[var(--gj)]">hours</span>
+                  </h2>
+                  <p className="mt-3 max-w-md text-xs leading-relaxed">
+                    For every second outside, three days pass here.
+                  </p>
+                </div>
+
+                <div className="w-full shrink-0 border-2 border-[var(--gj)] bg-black/80 backdrop-blur-[2px] md:w-[25rem] lg:w-[27rem]">
+                  <div className="flex items-center justify-between border-b-2 border-[var(--gj)] bg-[var(--gj)] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-black">
+                    <span>EVIDENCE.LOG</span>
+                    <span>259,200 ×</span>
+                  </div>
+                  <dl className="divide-y divide-[var(--gj)]/25 text-[11px]">
+                    <div className="flex items-baseline justify-between gap-4 px-3 py-1.5 lg:py-2.5">
+                      <dt className="uppercase tracking-[0.18em] text-[#ded5c9]/75">
+                        Elapsed
+                      </dt>
+                      <dd className="tabular-nums">
+                        <span ref={realRef}>00:00.000</span>
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-4 px-3 py-1.5 lg:py-2.5">
+                      <dt className="uppercase tracking-[0.18em] text-[#ded5c9]/75">
+                        Perceived
+                      </dt>
+                      <dd className="tabular-nums text-[var(--gj)]">
+                        <span ref={perceivedRef}>0000d 00h 00m 00s</span>
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <ul className="border-t-2 border-[var(--gj)]/30">
+                    {EVIDENCE.map((row, i) => (
+                      <li
+                        key={row.stamp}
+                        aria-hidden={i >= revealed}
+                        className={`flex items-baseline gap-3 px-3 py-1 lg:py-1.5 text-[11px] transition-all duration-500 ${
+                          i < revealed
+                            ? "translate-x-0 opacity-100"
+                            : "-translate-x-2 opacity-0"
+                        }`}
+                      >
+                        <span className="shrink-0 tabular-nums text-[var(--gj)]">
+                          {row.stamp}
+                        </span>
+                        <span className="text-[#ded5c9]/85">{row.text}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="grid grid-cols-2 border-t-2 border-[var(--gj)]">
+                    <Link
+                      href="/#contact"
+                      tabIndex={caught ? 0 : -1}
+                      aria-hidden={!caught}
+                      className="flex items-center justify-center bg-[var(--gj)] min-h-11 px-3 py-2 text-center text-[11px] font-bold uppercase tracking-[0.2em] text-black transition-colors hover:bg-[#ded5c9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ded5c9]"
+                    >
+                      Hire me ↗
+                    </Link>
+                    <button
+                      ref={breakRef}
+                      type="button"
+                      disabled={!caught}
+                      onClick={release}
+                      className="flex items-center justify-center border-l-2 border-[var(--gj)] min-h-11 px-3 py-2 text-center text-[11px] font-bold uppercase tracking-[0.2em] text-[#ded5c9] transition-colors hover:bg-[#ded5c9]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ded5c9]"
+                    >
+                      Break the illusion · Esc
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </main>
   );
