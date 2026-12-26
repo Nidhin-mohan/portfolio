@@ -26,13 +26,19 @@ const BOOT_TIMEOUT_MS = 90_000;
 const ROUTES = [
   {
     path: "/",
-    // The href is the only route into /genjutsu — nothing else links to it.
-    expect: ["NIDHIN M", "BACKEND FIRST", "WORKLOG.TXT", 'href="/genjutsu"'],
+    expect: [
+      "Nidhin Mohan", "Software Engineer", "3.5 years",
+      'property="og:image" content="https://nidhinm.vercel.app/opengraph-image',
+      'href="/genjutsu"', 'href="/writing#n-plus-one-sync-pipeline"',
+      'href="/writing#backend-that-only-worked-with-my-frontend"',
+    ],
   },
   {
     path: "/writing",
-    // Assert the page's own heading, not a post title — copy moves, routing doesn't.
-    expect: ["LESSONS, WRITTEN DOWN"],
+    expect: [
+      ">Writing</h1>", 'id="n-plus-one-sync-pipeline"',
+      'id="backend-that-only-worked-with-my-frontend"', 'href="/#writing"',
+    ],
   },
   {
     path: "/genjutsu",
@@ -211,6 +217,16 @@ describe("production routes", () => {
           markup.includes(needle),
           `${route.path} is missing expected content ${JSON.stringify(needle)}`
         );
+      }
+
+      if (route.path === "/") {
+        const sections = [...markup.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)];
+        assert.deepEqual(sections.map((match) => match[1]), [
+          "hero", "experience", "projects", "writing", "about", "contact",
+        ]);
+        for (const [, id] of markup.matchAll(/href="\/#([^"]+)"/g)) {
+          assert.ok(markup.includes(`id="${id}"`), `Missing section #${id}`);
+        }
       }
 
       const assets = referencedAssets(html);

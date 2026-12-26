@@ -21,18 +21,16 @@ function LinkedinIcon({ className }: { className?: string }) {
 }
 
 const navItems = [
-  { name: "Projects", href: "/#projects" },
-  { name: "Writing", href: "/writing" },
   { name: "Experience", href: "/#experience" },
+  { name: "Selected work", href: "/#projects" },
+  { name: "Writing", href: "/#writing" },
   { name: "About", href: "/#about" },
-  { name: "Skills", href: "/#skills" },
-  { name: "Principles", href: "/#principles" },
   { name: "Contact", href: "/#contact" },
 ];
 
 const Navbar = () => {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b-2 border-foreground bg-background/90 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 border-b-2 border-foreground bg-background lg:bg-background/90 lg:backdrop-blur-md">
       <div className="container flex h-12 items-center justify-between px-4 md:px-6">
         {/* Monogram */}
         <Link href="/" className="group flex items-center gap-0">
@@ -52,7 +50,7 @@ const Navbar = () => {
               href={item.href}
               className="group flex items-center gap-1.5 border-l border-border px-4 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
             >
-              <span className="text-primary transition-colors group-hover:text-primary-foreground">
+              <span className="text-foreground transition-colors group-hover:text-primary-foreground dark:text-primary">
                 {String(i + 1).padStart(2, "0")}
               </span>
               {item.name}
@@ -83,7 +81,7 @@ const Navbar = () => {
           <div className="border-l border-border">
             <ThemeToggle />
           </div>
-          <MobileNav />
+          <MobileNav menuItems={navItems} />
         </div>
       </div>
     </header>

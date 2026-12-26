@@ -5,17 +5,7 @@ import Link from "next/link";
 import { Menu, X, Github, Linkedin } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
-const menuItems = [
-  { name: "Projects", href: "/#projects" },
-  { name: "Writing", href: "/writing" },
-  { name: "Experience", href: "/#experience" },
-  { name: "About", href: "/#about" },
-  { name: "Skills", href: "/#skills" },
-  { name: "Principles", href: "/#principles" },
-  { name: "Contact", href: "/#contact" },
-];
-
-export function MobileNav() {
+export function MobileNav({ menuItems }: { menuItems: { name: string; href: string }[] }) {
   const [isOpen, setIsOpen] = useState(false);
 
   const toggleMenu = () => {
@@ -57,6 +47,7 @@ export function MobileNav() {
         className="inline-flex h-8 w-8 items-center justify-center border-l border-border text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
         onClick={toggleMenu}
         aria-label="Toggle menu"
+        aria-expanded={isOpen}
       >
         <Menu className="h-5 w-5" />
       </button>
@@ -76,7 +67,7 @@ export function MobileNav() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute right-0 top-0 flex h-full w-[86%] flex-col border-l-2 border-foreground bg-background p-6 sm:w-[55%]"
+              className="absolute right-0 top-0 flex h-full w-[86%] flex-col overflow-y-auto border-l-2 border-foreground bg-background p-6 sm:w-[55%]"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header */}
@@ -114,7 +105,7 @@ export function MobileNav() {
                       onClick={closeMenu}
                       className="group flex items-center gap-3 border-b-2 border-foreground py-4 font-display text-3xl text-foreground transition-colors hover:bg-primary hover:text-primary-foreground hover:pl-3"
                     >
-                      <span className="text-sm text-primary group-hover:text-primary-foreground">
+                      <span className="text-sm text-foreground group-hover:text-primary-foreground dark:text-primary">
                         [{String(i + 1).padStart(2, "0")}]
                       </span>
                       {item.name}

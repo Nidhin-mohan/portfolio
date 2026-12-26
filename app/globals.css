@@ -98,6 +98,7 @@
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 4rem;
   }
 
   body {
@@ -197,11 +198,6 @@
     color: hsl(4 100% 62%);
     transform: translate(3px, -1px);
     animation: glitch-x 0.3s steps(2) infinite reverse;
-  }
-
-  /* Pause marquees on hover */
-  .pause-on-hover:hover {
-    animation-play-state: paused;
   }
 
   /* Chunky outline used on hero / key panels */

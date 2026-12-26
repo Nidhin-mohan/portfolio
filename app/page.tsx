@@ -4,9 +4,7 @@ import Hero from "@/components/Hero"
 import ProjectsSection from "@/components/ProjectsSection"
 import ExperienceSection from "@/components/ExperienceSection"
 import AboutSection from "@/components/AboutSection"
-import SkillsSection from "@/components/SkillsSection"
-import EngineeringPrinciples from "@/components/EngineeringPrinciples"
-import SystemDesignSection from "@/components/SystemDesignSection"
+import WritingSection from "@/components/WritingSection"
 import ContactSection from "@/components/ContactSection"
 
 export default function Home() {
@@ -15,12 +13,10 @@ export default function Home() {
       <Navbar />
       <main className="flex-1 pt-12">
         <Hero />
-        <ProjectsSection />
         <ExperienceSection />
+        <ProjectsSection />
+        <WritingSection />
         <AboutSection />
-        <SkillsSection />
-        <EngineeringPrinciples />
-        <SystemDesignSection />
         <ContactSection />
       </main>
       <Footer />

@@ -14,12 +14,12 @@ const RATIO = 72 * 60 * 60;
  * fifteen seconds of anyone's actual life.
  */
 const EVIDENCE = [
-  { at: 0, stamp: "0000d", text: "Billing & invoicing · 8 document types" },
+  { at: 0, stamp: "0000d", text: "Hotel billing · Split and merged bills" },
   { at: 3, stamp: "0003d", text: "Per-hotel occupancy & pricing model" },
-  { at: 9, stamp: "0009d", text: "Rate + inventory sync · 8 OTA channels" },
-  { at: 18, stamp: "0018d", text: "OTA sync cron · 401 DB reads → 5" },
-  { at: 30, stamp: "0030d", text: "B2B SaaS · BullMQ, billing, integrations" },
-  { at: 45, stamp: "0045d", text: "Open to backend-heavy roles · Kochi / remote" },
+  { at: 9, stamp: "0009d", text: "Booking sites · Rate and inventory sync" },
+  { at: 18, stamp: "0018d", text: "Shared services · REST and GraphQL" },
+  { at: 30, stamp: "0030d", text: "BullMQ · Background reports" },
+  { at: 45, stamp: "0045d", text: "Nidhin Mohan · Kochi, India" },
 ];
 
 function pad(n: number, w = 2) {
@@ -291,8 +291,7 @@ export default function GenjutsuStage() {
 
       {failed && (
         <p className="absolute left-1/2 top-1/2 z-30 w-[min(90vw,32rem)] -translate-x-1/2 -translate-y-1/2 border-2 border-[var(--gj)] bg-black p-6 text-center text-xs leading-relaxed">
-          This page renders with WebGL, and this browser will not give it a context.
-          Nothing to see here — the rest of the site works fine.
+          This experiment needs WebGL. You can return to the portfolio using the link above.
         </p>
       )}
 
@@ -318,7 +317,7 @@ export default function GenjutsuStage() {
         }`}
       >
         <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.28em] text-[var(--gj)]">
-          Hiring? This takes one second
+          Tsukuyomi
         </p>
 
         <h1 className="font-display text-[clamp(2rem,7vw,4.5rem)] leading-[0.9]">
@@ -328,8 +327,7 @@ export default function GenjutsuStage() {
         </h1>
 
         <p className="mt-5 max-w-[30rem] text-xs leading-relaxed text-[#ded5c9]/55">
-          A CV gets about six seconds of attention. Give me one of them and
-          I&apos;ll give you back seventy-two hours.
+          Inside the illusion, one second lasts seventy-two hours.
         </p>
 
         <button
@@ -350,7 +348,7 @@ export default function GenjutsuStage() {
           onBlur={unhold}
           className="group mt-7 w-[min(88vw,22rem)] border-2 border-[#ded5c9] bg-transparent px-6 py-4 text-[11px] font-bold uppercase tracking-[0.2em] transition-colors hover:border-[var(--gj)] hover:text-[var(--gj)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gj)]"
         >
-          {motion ? "Hold to make eye contact" : "Press to make eye contact"}
+          Hold to make eye contact
           <span className="mt-3 block h-[3px] w-full bg-[#ded5c9]/15">
             <span
               ref={barRef}
@@ -379,10 +377,8 @@ export default function GenjutsuStage() {
               <span className="text-[var(--gj)]">hours</span>
             </h2>
             <p className="mt-4 max-w-md text-xs leading-relaxed text-[#ded5c9]/55">
-              That is what one second costs in here. Your second, my whole career so far
-              — the record on the right is what I did with mine, and it is
-              writing itself as you stand there. Time dilation is just a very
-              large multiplier; not overflowing the counter is the hard part.
+              Watch the two clocks. For every second that passes outside,
+              three days pass here.
             </p>
           </div>
 

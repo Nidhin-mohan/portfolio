@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "Nidhin M — Software Engineer, backend first";
+export const alt = "Nidhin Mohan, Software Engineer in Kochi, India";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -36,12 +36,8 @@ export default function OpengraphImage() {
             color: GRAY,
           }}
         >
-          <span style={{ color: "#f5f5f5", fontWeight: 700 }}>[ NIDHIN_M ]</span>
-          <span>SOFTWARE_ENGINEER // BACKEND·FULLSTACK</span>
-          <span style={{ display: "flex", alignItems: "center", gap: 10, color: LIME }}>
-            <span style={{ width: 14, height: 14, backgroundColor: LIME, display: "flex" }} />
-            ONLINE
-          </span>
+          <span>HOTEL BILLING · ROOM PRICING · BOOKING APIS</span>
+          <span>KOCHI, INDIA</span>
         </div>
 
         {/* name monument + stamp */}
@@ -57,13 +53,13 @@ export default function OpengraphImage() {
           <span
             style={{
               fontWeight: 800,
-              fontSize: 170,
+              fontSize: 126,
               lineHeight: 1,
               letterSpacing: -3,
               color: "#f5f5f5",
             }}
           >
-            NIDHIN M
+            NIDHIN MOHAN
           </span>
           <span
             style={{
@@ -79,7 +75,7 @@ export default function OpengraphImage() {
               border: `3px solid ${BLACK}`,
             }}
           >
-            SOFTWARE ENGINEER · BACKEND FIRST
+            SOFTWARE ENGINEER
           </span>
         </div>
 
@@ -95,7 +91,7 @@ export default function OpengraphImage() {
             letterSpacing: 3,
           }}
         >
-          <span style={{ color: GRAY }}>NODE.JS · TYPESCRIPT · MONGODB · GRAPHQL · AWS</span>
+          <span style={{ color: GRAY }}>NODE.JS · TYPESCRIPT · MONGODB · REACT</span>
           <span style={{ color: LIME, fontWeight: 700 }}>nidhinm.vercel.app</span>
         </div>
       </div>

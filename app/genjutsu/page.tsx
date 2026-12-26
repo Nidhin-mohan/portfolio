@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import GenjutsuStage from "@/components/genjutsu/GenjutsuStage";
 
 export const metadata: Metadata = {
-  title: "Tsukuyomi — Experiment 01 | Nidhin M",
+  title: "Tsukuyomi | Experiment 01 | Nidhin Mohan",
   description:
-    "Hold eye contact and the page falls into a genjutsu. One second in here is seventy-two hours — long enough to read the whole CV. One fragment shader, no 3D library.",
+    "Hold eye contact to enter the illusion. One second passes as seventy-two hours in this WebGL experiment.",
   robots: { index: false, follow: false },
 };
 
